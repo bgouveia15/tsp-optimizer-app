@@ -38,8 +38,8 @@
        `Tok.paper`'s own value, so the strip over the app's pages is paper
        rather than navy. LOW, web-only.
        ⚠ THE OLD VALUE IS NAMED AS "navy" AND NOT WRITTEN OUT, ON PURPOSE.
-       D-41 says four OTHER occurrences of it remain in this file and are
-       not this item; a comment that quoted it would make five, and the next
+       Three OTHER occurrences of it remain in this file and are not this
+       item (D-41); a comment that quoted it would make four, and the next
        reader counting them would be told the wrong number by a comment
        whose whole job is to keep the count honest. The value this line held
        is in the commit message and is still `manifest.json`'s
@@ -51,7 +51,7 @@
        `setPagesBand()` is now a no-op in the served build, and this literal
        and `kPagesBandColor` must not drift apart - `test/startup_146_test`
        asserts they are equal.
-       D-41: the four OTHER #182430s in this file are NOT this item -
+       D-41: the three OTHER navy values in this file are NOT this item -
        `html, body`'s background, `#startup`'s background and a `color`
        below. 711 (a) names the theme colour; repainting the launch screen
        is something nobody drew.
@@ -152,7 +152,8 @@
       // answer that parses as JSON clears. A portal's page, a 5xx or no answer
       // reloads WITHOUT clearing, since the network could not replace the set.
       // navigator.onLine is not read: it is true on a portal and a dead line.
-      // The clear deletes our caches (the `shell-` prefix, 146b §2) and
+      // The clear deletes our caches (the `v2shell-` prefix, 146b §2, round
+      // 254: version 1's `shell-` caches at `v1/` are not ours) and
       // unregisters our worker, bounded at 2 s so a hung clear still reloads.
       // lib/ui/startup_platform_web.dart does the same for the app's Reloads.
       function serverAnswers() {
@@ -168,14 +169,15 @@
         var late = new Promise(function (res) { setTimeout(function () { res(false); }, 3000); });
         return Promise.race([asked, late]).then(function (v) { clearTimeout(timer); return v; });
       }
+      // Round 254 item 2: ours by scope, equal to this page's own base, since
+      // version 1's worker at v1/ has the same script name.
       function ours(r) {
-        var w = r.active || r.waiting || r.installing;
-        return !!w && /\/shell_worker\.js$/.test(new URL(w.scriptURL).pathname);
+        return r.scope === new URL('./', document.baseURI).href;
       }
       function clearShell() {
         var work = Promise.all([
           window.caches ? caches.keys().then(function (ks) {
-            return Promise.all(ks.filter(function (k) { return k.indexOf('shell-') === 0; })
+            return Promise.all(ks.filter(function (k) { return k.indexOf('v2shell-') === 0; })
               .map(function (k) { return caches.delete(k); }));
           }) : null,
           navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(function (rs) {
